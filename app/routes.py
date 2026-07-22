@@ -26,15 +26,14 @@ def allocate(request: OrderRequest):
 
     warehouses = service.allocate(order)
 
-    return [
-        {
+    if warehouses:
+        return [{
             "id": warehouse.id,
             "name": warehouse.name
-        }
-        if warehouses != []:
-            for warehouse in warehouses
-        else {
+        } for warehouse in warehouses]
+    
+    else:
+        return {
         "success": False,
         "message": "No warehouse can fulfill this order."
-}
-]
+    }
