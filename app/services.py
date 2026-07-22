@@ -1,8 +1,16 @@
 from app.database import SessionLocal, Inventory, Product
 from app.utils import calculate_distance
 from app.models import AllocationResult
+from app.schemas import Priority
 
-
+# 1.0 = no traffic
+# 1.5 = medium traffic
+# 2.0 = heavy traffic
+TRAFFIC_COEFFICIENT = {
+    1: 1.8,   # Tehran
+    2: 1.1,   # Karaj
+    3: 1.3,   # Qom
+}
 class AllocationService:
 
     def __init__(self):
@@ -34,7 +42,8 @@ class AllocationService:
             )
 
             cost = distance * 5000
-            time = distance / 60
+            traffic = TRAFFIC_COEFFICIENT[warehouse.id]
+            time = (distance / 60) * traffic
 
             available.append(
                 AllocationResult(
@@ -45,6 +54,9 @@ class AllocationService:
                 )
             )
 
-        available.sort(key=lambda x: x.distance)
+        if order.priority == Priority.FASTEST:
+            available.sort(key=lambda x: x.time)
+        else:
+            available.sort(key=lambda x: x.cost)
 
         return available
