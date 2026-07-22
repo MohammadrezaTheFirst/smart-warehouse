@@ -31,5 +31,10 @@ def allocate(request: OrderRequest):
             "id": warehouse.id,
             "name": warehouse.name
         }
-        for warehouse in warehouses
-    ]
+        if warehouses != []:
+            for warehouse in warehouses
+        else {
+        "success": False,
+        "message": "No warehouse can fulfill this order."
+}
+]

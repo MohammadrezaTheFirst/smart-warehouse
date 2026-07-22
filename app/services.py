@@ -22,24 +22,36 @@ class AllocationService:
 
         for inventory in self.inventories:
 
+    # SKU درست نیست؟
             if inventory.sku != order.sku:
                 continue
 
+    # موجودی کافی نیست؟
             if inventory.quantity < order.quantity:
                 continue
 
+    # دنبال Warehouse مربوط به این Inventory بگرد
             for warehouse in self.warehouses:
 
-            distance = calculate_distance(
-                warehouse.latitude,
-                warehouse.longitude,
-                order.latitude,
-                 order.longitude,
-)
+        # این Warehouse نیست؟
+                if warehouse.id != inventory.warehouse_id:
+                    continue
 
-print(f"{warehouse.name}: {distance:.2f} km")
-            
-                if warehouse.id == inventory.warehouse_id:
-                    available.append(warehouse)
+        # حالا که پیداش کردیم فاصله رو حساب کن
+                distance = calculate_distance(
+                    warehouse.latitude,
+                    warehouse.longitude,
+                    order.latitude,
+                    order.longitude,
+        )
+
+        # نتیجه رو ذخیره کن
+                available.append({
+                    "warehouse": warehouse,
+                    "distance": distance,
+        })
+
+        # دیگه لازم نیست Warehouseهای دیگه رو بررسی کنیم
+                break
 
         return available
