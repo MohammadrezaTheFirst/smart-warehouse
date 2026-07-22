@@ -1,12 +1,10 @@
 from fastapi import APIRouter, status
 from fastapi.responses import JSONResponse
-from app.services import AllocationService
+from app.dependensies import get_allocation_service
 from app.schemas import OrderRequest
 from app.models import AllocationResult
 
 router = APIRouter()
-
-service = AllocationService()
 
 
 @router.get("/")
@@ -16,7 +14,7 @@ def home():
 
 @router.post("/allocate")
 def allocate(request: OrderRequest):
-
+    service = get_allocation_service()
     warehouses = service.allocate(request)
 
     if not warehouses:
