@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 from app.services import AllocationService
 from app.schemas import OrderRequest
+from app.models import AllocationResult
 
 router = APIRouter()
 
@@ -24,12 +25,13 @@ def allocate(request: OrderRequest):
         }
 
     return [
-        {
-            "id": item["warehouse"].id,
-            "name": item["warehouse"].name,
-            "distance": round(item["distance"], 2),
-            "cost": round(item["cost"], 2),
-            "time": round(item["time"], 2),
-        }
-        for item in warehouses
-    ]
+    {
+        "rank": index + 1,
+        "id": item.warehouse.id,
+        "name": item.warehouse.name,
+        "distance": round(item.distance, 2),
+        "cost": round(item.cost, 2),
+        "time": round(item.time, 2),
+    }
+    for index, item in enumerate(warehouses)
+]

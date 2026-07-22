@@ -1,5 +1,6 @@
 from app.database import SessionLocal, Inventory, Product
 from app.utils import calculate_distance
+from app.models import AllocationResult
 
 
 class AllocationService:
@@ -36,14 +37,14 @@ class AllocationService:
             time = distance / 60
 
             available.append(
-                {
-                    "warehouse": warehouse,
-                    "distance": distance,
-                    "cost": cost,
-                    "time": time,
-                }
+                AllocationResult(
+                    warehouse,
+                    distance,
+                    cost,
+                    time,
+                )
             )
 
-        available.sort(key=lambda x: x["distance"])
+        available.sort(key=lambda x: x.distance)
 
         return available

@@ -25,3 +25,10 @@ class Order:
         self.quantity = quantity
         self.latitude = latitude
         self.longitude = longitude
+
+class AllocationResult:
+    def __init__(self, warehouse, distance, cost, time):
+        self.warehouse = warehouse
+        self.distance = distance
+        self.cost = cost
+        self.time = time
