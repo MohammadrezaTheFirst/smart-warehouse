@@ -3,4 +3,20 @@
 
 # Python
 *env*/
+
+# Python cache
 __pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+
+# IDE files
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
+
+# SQLite database (later)
+*.db
