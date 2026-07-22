@@ -1,4 +1,5 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, status
+from fastapi.responses import JSONResponse
 from app.services import AllocationService
 from app.schemas import OrderRequest
 from app.models import AllocationResult
@@ -19,42 +20,46 @@ def allocate(request: OrderRequest):
     warehouses = service.allocate(request)
 
     if not warehouses:
-        return {
-            "success": False,
-            "message": "No warehouse can fulfill this order.",
-        }
+        return JSONResponse(
+            content={
+                "error": "Not Found",
+                "message": "No warehouse can fulfill this order.",
+            },
+            status_code=status.HTTP_404_NOT_FOUND
+        )
 
     best = warehouses[0]
-
     alternatives = warehouses[1:]
 
-    return {
+    return JSONResponse(
+        content={
+            "best_option": {
 
-    "best_option": {
+                "id": best.warehouse.id,
+                "name": best.warehouse.name,
+                "distance": round(best.distance, 2),
+                "cost": round(best.cost, 2),
+                "time": round(best.time, 2),
 
-        "id": best.warehouse.id,
-        "name": best.warehouse.name,
-        "distance": round(best.distance, 2),
-        "cost": round(best.cost, 2),
-        "time": round(best.time, 2),
+            },
 
-    },
+            "alternative_options": [
 
-    "alternative_options": [
+                {
 
-        {
+                    "WarehouseID": item.warehouse.id,
+                    "name": item.warehouse.name,
+                    "distance": round(item.distance, 2),
+                    "TotalCost": round(item.cost, 2),
+                    "EstimatedDeliveryTime": round(item.time, 2),
+                    "RouteOptimizationScore": round(item.score, 2),
 
-            "WarehouseID": item.warehouse.id,
-            "name": item.warehouse.name,
-            "distance": round(item.distance, 2),
-            "TotalCost": round(item.cost, 2),
-            "EstimatedDeliveryTime": round(item.time, 2),
-            "RouteOptimizationScore": round(item.score, 2),
+                }
 
-        }
+                for item in alternatives
 
-        for item in alternatives
+            ]
 
-    ]
-
-}
+        },
+        status_code=status.HTTP_200_OK
+    )
