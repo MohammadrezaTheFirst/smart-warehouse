@@ -45,13 +45,9 @@ class AllocationService:
                     order.longitude,
         )
 
-        # نتیجه رو ذخیره کن
-                available.append({
-                    "warehouse": warehouse,
-                    "distance": distance,
-        })
-
-        # دیگه لازم نیست Warehouseهای دیگه رو بررسی کنیم
-                break
+                print(f"{warehouse.name}: {distance:.2f} km")
+                    
+                if warehouse.id == inventory.warehouse_id:
+                    available.append(warehouse)
 
         return available
