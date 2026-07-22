@@ -1,12 +1,8 @@
 from fastapi import FastAPI
+from app.routes import router
 
 app = FastAPI(
-    title="Smart Warehouse Routing API",
-    version="1.0.0"
+    title="Smart Warehouse Routing"
 )
 
-@app.get("/")
-def root():
-    return {
-        "message": "Smart Warehouse API is running!"
-    }
+app.include_router(router)

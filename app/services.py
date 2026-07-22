@@ -1,0 +1,45 @@
+from app.models import Warehouse, Inventory, Order
+from app.utils import calculate_distance
+
+class AllocationService:
+
+    def __init__(self):
+        self.warehouses = [
+            Warehouse(1, "Tehran", 35.7, 51.4),
+            Warehouse(2, "Karaj", 35.8, 50.9),
+            Warehouse(3, "Qom", 34.6, 50.8),
+        ]
+
+        self.inventories = [
+            Inventory(1, "PS5", 5),
+            Inventory(2, "PS5", 0),
+            Inventory(3, "PS5", 10),
+        ]
+
+    def allocate(self, order: Order):
+
+        available = []
+
+        for inventory in self.inventories:
+
+            if inventory.sku != order.sku:
+                continue
+
+            if inventory.quantity < order.quantity:
+                continue
+
+            for warehouse in self.warehouses:
+
+            distance = calculate_distance(
+                warehouse.latitude,
+                warehouse.longitude,
+                order.latitude,
+                 order.longitude,
+)
+
+print(f"{warehouse.name}: {distance:.2f} km")
+            
+                if warehouse.id == inventory.warehouse_id:
+                    available.append(warehouse)
+
+        return available
