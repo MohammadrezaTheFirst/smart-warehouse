@@ -24,14 +24,37 @@ def allocate(request: OrderRequest):
             "message": "No warehouse can fulfill this order.",
         }
 
-    return [
-    {
-        "rank": index + 1,
-        "id": item.warehouse.id,
-        "name": item.warehouse.name,
-        "distance": round(item.distance, 2),
-        "cost": round(item.cost, 2),
-        "time": round(item.time, 2),
-    }
-    for index, item in enumerate(warehouses)
-]
+    best = warehouses[0]
+
+    alternatives = warehouses[1:]
+
+    return {
+
+    "best_option": {
+
+        "id": best.warehouse.id,
+        "name": best.warehouse.name,
+        "distance": round(best.distance, 2),
+        "cost": round(best.cost, 2),
+        "time": round(best.time, 2),
+
+    },
+
+    "alternative_options": [
+
+        {
+
+            "WarehouseID": item.warehouse.id,
+            "name": item.warehouse.name,
+            "distance": round(item.distance, 2),
+            "TotalCost": round(item.cost, 2),
+            "EstimatedDeliveryTime": round(item.time, 2),
+            "RouteOptimizationScore": round(item.score, 2),
+
+        }
+
+        for item in alternatives
+
+    ]
+
+}

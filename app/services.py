@@ -11,6 +11,10 @@ TRAFFIC_COEFFICIENT = {
     2: 1.1,   # Karaj
     3: 1.3,   # Qom
 }
+
+AVERAGE_SPEED = 60      # km/h
+COST_PER_KM = 5000      # Rial/km (or your chosen unit)
+
 class AllocationService:
 
     def __init__(self):
@@ -34,6 +38,8 @@ class AllocationService:
 
             warehouse = inventory.warehouse
 
+            AVERAGE_SPEED = 60  # km/h
+
             distance = calculate_distance(
                 warehouse.latitude,
                 warehouse.longitude,
@@ -41,9 +47,17 @@ class AllocationService:
                 order.longitude,
             )
 
-            cost = distance * 5000
+            cost = distance * COST_PER_KM
             traffic = TRAFFIC_COEFFICIENT[warehouse.id]
             time = (distance / 60) * traffic
+
+            score = 100
+
+            score -= distance * 0.1
+            score -= time * 0.5
+            score -= cost / 100000
+
+            score = max(score, 0)
 
             available.append(
                 AllocationResult(
@@ -51,6 +65,7 @@ class AllocationService:
                     distance,
                     cost,
                     time,
+                    score,
                 )
             )
 
