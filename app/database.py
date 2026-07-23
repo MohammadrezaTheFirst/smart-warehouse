@@ -38,6 +38,7 @@ class Product(Base):
     name: Mapped[str] = mapped_column(String(100))
 
     inventory: Mapped[list["Inventory"]] = relationship(back_populates="product")
+    order_items: Mapped[list["OrderItem"]] = relationship(back_populates="product")
 
 
 class Warehouse(Base):
@@ -67,42 +68,51 @@ class Inventory(Base):
     warehouse: Mapped["Warehouse"] = relationship(back_populates="inventory")
 
 
-# -------------------------
-# Order
-# -------------------------
-
 class Order(Base):
     __tablename__ = "orders"
 
     id: Mapped[int] = mapped_column(primary_key=True)
 
-    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
-
-    quantity: Mapped[int] = mapped_column(Integer)
-
     destination_latitude: Mapped[float] = mapped_column(Float)
     destination_longitude: Mapped[float] = mapped_column(Float)
 
-    status: Mapped[OrderStatus] = mapped_column(SQLEnum(OrderStatus), default=OrderStatus.PENDING)
+    status: Mapped[OrderStatus] = mapped_column(
+        SQLEnum(OrderStatus),
+        default=OrderStatus.PENDING,
+    )
 
-    product: Mapped["Product"] = relationship()
-
-    @validates("quantity")
-    def validate_address(self, key, address):
-        if address < 1:
-            raise ValueError("Quantity can not be lower that one.")
-        return address
+    items: Mapped[list["OrderItem"]] = relationship(back_populates="order")
 
     @validates("destination_latitude")
-    def validate_address(self, key, address):
-        if address < -90 or address > 90:
+    def validate_latitude(self, key, value):
+        if value < -90 or value > 90:
             raise ValueError("Latitude range is invalid (valid range: -90 to 90).")
-        return address
+        return value
 
     @validates("destination_longitude")
-    def validate_address(self, key, address):
-        if address < -180 or address > 180:
+    def validate_longitude(self, key, value):
+        if value < -180 or value > 180:
             raise ValueError("Longitude range is invalid (valid range: -180 to 180).")
-        return address
+        return value
+
+
+class OrderItem(Base):
+    __tablename__ = "order_items"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id"))
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
+    quantity: Mapped[int] = mapped_column(Integer)
+
+    order: Mapped["Order"] = relationship(back_populates="items")
+    product: Mapped["Product"] = relationship(back_populates="order_items")
+
+    @validates("quantity")
+    def validate_quantity(self, key, value):
+        if value < 1:
+            raise ValueError("Quantity can not be lower that one.")
+        return value
+
 
 Base.metadata.create_all(engine)
