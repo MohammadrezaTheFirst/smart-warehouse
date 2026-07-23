@@ -1,35 +1,25 @@
-# 🚚 Smart Warehouse Routing API
+# 🚚 Smart Warehouse Routing
 
-A FastAPI-based logistics optimization system that recommends the best warehouse for fulfilling customer orders based on inventory availability, geographical distance, delivery time, and logistics cost.
-
-This project was developed as a solution for a logistics optimization challenge and follows clean architecture principles to make the allocation engine easy to extend and maintain.
+A FastAPI logistics optimization system with a responsive operations console. Given a multi-item order and destination, it recommends the best Iranian warehouse by inventory, distance, ETA, and cost.
 
 ---
 
 ## ✨ Features
 
 * RESTful API built with FastAPI
+* Beautiful responsive web GUI (Allocate · Warehouses · Inventory · Orders)
+* Interactive Iran map (Leaflet) for destinations and ranked hubs
+* Multi-SKU cart allocation with fastest / cheapest priority
 * Warehouse inventory management
-* Product lookup using SKU
-* Automatic warehouse filtering based on inventory availability
-* Geographical distance calculation (Haversine Formula)
-* Delivery time estimation
-* Logistics cost calculation
-* Route Optimization Score
-* Priority-based allocation (Fastest / Cheapest)
-* SQLite database using SQLAlchemy ORM
-* Modular architecture following Separation of Responsibilities
+* Geographical distance (Haversine), ETA, cost, and route score
+* SQLite + SQLAlchemy
 
 ---
 
 ## 🛠 Tech Stack
 
-* Python 3.14
-* FastAPI
-* SQLAlchemy
-* SQLite
-* Pydantic
-* Uvicorn
+**Backend:** Python · FastAPI · SQLAlchemy · SQLite · Pydantic · Uvicorn  
+**Frontend:** React · TypeScript · Vite · Tailwind CSS · React Router · Leaflet
 
 ---
 
@@ -37,269 +27,87 @@ This project was developed as a solution for a logistics optimization challenge 
 
 ```
 smart-warehouse/
-│
-├── app/
-│   ├── database.py      # Database models and SQLAlchemy configuration
-│   ├── main.py          # FastAPI application
-│   ├── models.py        # Domain models
-│   ├── routes.py        # API endpoints
-│   ├── schemas.py       # Request/Response schemas
-│   ├── services.py      # Allocation engine
-│   └── utils.py         # Utility functions (distance calculation)
-│
+├── app/                 # FastAPI API
+├── frontend/            # React operations console
+├── seed.py              # Demo products + Iran warehouses
 ├── requirements.txt
 └── README.md
 ```
 
 ---
 
-## 🏗 Architecture
+## ▶ Running the project
 
-The project follows a layered architecture.
+### 1. Backend
 
-```
-Client
-   │
-   ▼
-FastAPI Routes
-   │
-   ▼
-Allocation Service
-   │
-   ▼
-SQLAlchemy
-   │
-   ▼
-SQLite Database
+```bash
+python -m venv .venv
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python seed.py
+uvicorn app.main:app --reload
 ```
 
-Each layer has a single responsibility:
+API docs: http://127.0.0.1:8000/docs  
+API base: http://127.0.0.1:8000/api
 
-* **Routes** receive and validate requests.
-* **Services** contain all allocation logic.
-* **Database** manages persistence.
-* **Schemas** validate API data.
-* **Utilities** provide reusable helper functions.
+If port 8000 is already taken on your machine, use another port (e.g. `--port 8002`) and point the Vite proxy in `frontend/vite.config.ts` at the same port.
 
----
+### 2. Frontend (development)
 
-## 📦 Database Design
-
-The current version contains four main entities.
-
-### Product
-
-Stores product information.
-
-```
-Product
--------
-id
-sku
-name
+```bash
+cd frontend
+npm install
+npm run dev
 ```
 
-### Warehouse
+Open http://127.0.0.1:5173 — Vite proxies `/api` to the backend.
 
-Represents a physical warehouse.
+### 3. Production-style (API serves the UI)
 
-```
-Warehouse
----------
-id
-name
-latitude
-longitude
+```bash
+cd frontend && npm run build && cd ..
+uvicorn app.main:app --reload
 ```
 
-### Inventory
-
-Connects warehouses to products.
-
-```
-Inventory
----------
-warehouse_id
-product_id
-quantity
-```
-
-### Order
-
-Represents a customer order.
-
-```
-Order
------
-product_id
-quantity
-destination
-status
-```
-
----
-
-## 🚀 Allocation Workflow
-
-The allocation engine follows these steps:
-
-1. Receive customer order.
-2. Find matching products by SKU.
-3. Filter warehouses with sufficient inventory.
-4. Calculate geographical distance.
-5. Estimate delivery time.
-6. Calculate logistics cost.
-7. Compute Route Optimization Score.
-8. Sort warehouses according to customer priority.
-9. Return the best warehouse and alternative options.
-
----
-
-## 🌍 Distance Calculation
-
-The project uses the **Haversine Formula** to calculate the great-circle distance between the customer and each warehouse using latitude and longitude coordinates.
-
----
-
-## 📈 Optimization Metrics
-
-Every candidate warehouse is evaluated using:
-
-* Distance
-* Estimated delivery time
-* Logistics cost
-* Route Optimization Score
-
-The API recommends the warehouse with the best overall result.
+Then open http://127.0.0.1:8000/
 
 ---
 
 ## 📡 API Endpoints
 
-### Health Check
+| Method | Path | Purpose |
+|--------|------|---------|
+| GET | `/api` | Health check |
+| GET | `/api/products` | Product catalog |
+| GET | `/api/warehouses` | Warehouses + inventory |
+| GET | `/api/orders` | Order history |
+| POST | `/api/allocate` | Allocate order & decrement stock |
 
-```
-GET /
-```
-
-Response
-
-```json
-{
-  "status": "Running"
-}
-```
-
----
-
-### Allocate Order
-
-```
-POST /allocate
-```
-
-Example Request
+### Allocate example
 
 ```json
 {
-  "sku": "PS5",
-  "quantity": 2,
+  "items": [
+    { "sku": "PS5", "quantity": 1 },
+    { "sku": "HP01", "quantity": 2 }
+  ],
   "latitude": 35.6892,
   "longitude": 51.3890,
   "priority": "fastest"
 }
 ```
 
-Example Response
-
-```json
-[
-  {
-    "WarehouseID": 1,
-    "EstimatedDeliveryTime": 42.3,
-    "TotalCost": 135000,
-    "RouteOptimizationScore": 91.4
-  }
-]
-```
-
----
-
-## ▶ Running the Project
-
-Clone the repository.
-
-```bash
-git clone <repository-url>
-cd smart-warehouse
-```
-
-Create a virtual environment.
-
-```bash
-python -m venv .venv
-```
-
-Activate it.
-
-Linux / macOS
-
-```bash
-source .venv/bin/activate
-```
-
-Windows
-
-```powershell
-.venv\Scripts\activate
-```
-
-Install dependencies.
-
-```bash
-pip install -r requirements.txt
-```
-
-Run the API.
-
-```bash
-uvicorn app.main:app --reload
-```
-
-Swagger UI
-
-```
-http://127.0.0.1:8000/docs
-```
-
 ---
 
 ## 🎯 Design Principles
 
-This project emphasizes:
-
 * Separation of Responsibilities
-* Single Responsibility Principle (SRP)
-* Modular architecture
-* Readable and maintainable code
-* Extensible allocation engine
-
----
-
-## 🚧 Roadmap
-
-* Multiple products per order
-* Multi-warehouse allocation
-* Traffic-aware delivery estimation
-* Time-window based optimization
-* Warehouse combination comparison
-* Real map API integration
-* Route caching
-* Performance improvements
-* Historical traffic analysis
+* Modular allocation engine
+* Presentation-ready ops UI for demos
 
 ---
 
 ## 📄 License
 
-This project is intended for educational purposes and logistics optimization research.
+Educational / logistics optimization research.

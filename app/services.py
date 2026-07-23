@@ -16,6 +16,7 @@ class AllocationService:
 
     def allocate(self, order: OrderRequest) -> list[AllocationResult]:
         available: list[AllocationResult] = []
+        self.db.expire_all()
 
         skus = [item.sku for item in order.items]
         required = {item.sku: item.quantity for item in order.items}

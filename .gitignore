@@ -20,3 +20,13 @@ __pycache__/
 
 # SQLite database (later)
 *.db
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+
+# Presentaion
+presentation/
+presentation/*
