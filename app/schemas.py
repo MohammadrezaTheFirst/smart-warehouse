@@ -13,3 +13,4 @@ class OrderRequest(BaseModel):
     latitude: float
     longitude: float
     priority: Priority
+
