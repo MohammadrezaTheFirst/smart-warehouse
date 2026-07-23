@@ -1,9 +1,10 @@
 from fastapi import APIRouter, status
 from fastapi.responses import JSONResponse
+from sqlalchemy.orm import joinedload
+
+from app.database import Inventory, Order, OrderItem, Product, SessionLocal
 from app.dependensies import get_allocation_service
 from app.schemas import OrderRequest
-from app.models import AllocationResult
-from app.database import SessionLocal, Order, Product, Inventory
 
 router = APIRouter()
 
@@ -24,7 +25,7 @@ def allocate(request: OrderRequest):
                 "error": "Not Found",
                 "message": "No warehouse can fulfill this order.",
             },
-            status_code=status.HTTP_404_NOT_FOUND
+            status_code=status.HTTP_404_NOT_FOUND,
         )
 
     best = warehouses[0]
@@ -32,65 +33,99 @@ def allocate(request: OrderRequest):
 
     try:
         with SessionLocal() as session:
-            product = session.query(Product).filter(
-                Product.sku==request.sku
-            ).one()
-
-            session.add(
-                Order(
-                    product_id=product.id,
-                    quantity=request.quantity,
-                    destination_latitude=request.latitude,
-                    destination_longitude=request.longitude,
-                )
+            products = (
+                session.query(Product)
+                .filter(Product.sku.in_([item.sku for item in request.items]))
+                .all()
             )
+            product_by_sku = {product.sku: product for product in products}
 
-            inventory = session.query(Inventory).filter(
-                Inventory.product_id == product.id,
-                Inventory.warehouse_id == best.warehouse.id,
-            ).one()
+            if len(product_by_sku) != len(request.items):
+                return JSONResponse(
+                    content={
+                        "error": "Not Found",
+                        "message": "One or more products were not found.",
+                    },
+                    status_code=status.HTTP_404_NOT_FOUND,
+                )
 
-            inventory.quantity -= request.quantity
+            order = Order(
+                destination_latitude=request.latitude,
+                destination_longitude=request.longitude,
+            )
+            session.add(order)
+            session.flush()
+
+            for item in request.items:
+                product = product_by_sku[item.sku]
+                session.add(
+                    OrderItem(
+                        order_id=order.id,
+                        product_id=product.id,
+                        quantity=item.quantity,
+                    )
+                )
+
+                inventory = (
+                    session.query(Inventory)
+                    .options(joinedload(Inventory.product))
+                    .filter(
+                        Inventory.product_id == product.id,
+                        Inventory.warehouse_id == best.warehouse.id,
+                    )
+                    .one_or_none()
+                )
+
+                if inventory is None or inventory.quantity < item.quantity:
+                    session.rollback()
+                    return JSONResponse(
+                        content={
+                            "error": "Conflict",
+                            "message": (
+                                f"Insufficient stock for {item.sku} "
+                                f"at warehouse {best.warehouse.name}."
+                            ),
+                        },
+                        status_code=status.HTTP_409_CONFLICT,
+                    )
+
+                inventory.quantity -= item.quantity
+
             session.commit()
-    
+
     except ValueError as e:
         return JSONResponse(
             content={
                 "error": "Unprocessable Content",
                 "message": str(e),
             },
-            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
         )
 
     return JSONResponse(
         content={
             "best_option": {
-
                 "id": best.warehouse.id,
                 "name": best.warehouse.name,
                 "distance": round(best.distance, 2),
                 "cost": round(best.cost, 2),
                 "time": round(best.time, 2),
-
             },
-
             "alternative_options": [
-
                 {
-
                     "WarehouseID": item.warehouse.id,
                     "name": item.warehouse.name,
                     "distance": round(item.distance, 2),
                     "TotalCost": round(item.cost, 2),
                     "EstimatedDeliveryTime": round(item.time, 2),
                     "RouteOptimizationScore": round(item.score, 2),
-
                 }
-
                 for item in alternatives
-
-            ]
-
+            ],
+            "items": [
+                {"sku": item.sku, "quantity": item.quantity}
+                for item in request.items
+            ],
         },
-        status_code=status.HTTP_200_OK
+        status_code=status.HTTP_200_OK,
     )
