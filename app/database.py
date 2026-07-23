@@ -14,6 +14,7 @@ from sqlalchemy.orm import (
     mapped_column,
     relationship,
     sessionmaker,
+    validates,
 )
 
 engine = create_engine("sqlite:///sqlite.db", echo=False)
@@ -85,5 +86,10 @@ class Order(Base):
 
     product: Mapped["Product"] = relationship()
 
+    @validates("quantity")
+    def validate_address(self, key, address):
+        if address < 1:
+            raise ValueError("Quantity can not be lower that one.")
+        return address
 
 Base.metadata.create_all(engine)
