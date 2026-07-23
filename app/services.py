@@ -12,7 +12,7 @@ class AllocationService:
         self.db = SessionLocal()
 
     def allocate(self, order):
-
+        global AVERAGE_SPEED
         available = []
 
         inventories = (
@@ -29,8 +29,6 @@ class AllocationService:
 
             warehouse = inventory.warehouse
 
-            AVERAGE_SPEED = 60  # km/h
-
             distance = calculate_distance(
                 warehouse.latitude,
                 warehouse.longitude,
@@ -40,7 +38,7 @@ class AllocationService:
 
             cost = distance * COST_PER_KM
             traffic = warehouse.traffic_factor
-            time = (distance / 60) * traffic
+            time = (distance / AVERAGE_SPEED) * traffic
 
             score = 100
 
