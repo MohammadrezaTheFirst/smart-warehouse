@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>مسیریابی هوشمند انبار | ارائه فنی</title>
+    <meta name="description" content="ارائه فنی پروژه Smart Warehouse Routing" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Vazirmatn:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="hint">
+      جابه‌جایی با <span class="kbd">←</span> <span class="kbd">→</span> یا
+      <span class="kbd">Space</span>
+    </div>
+
+    <main class="deck" id="deck" aria-live="polite">
+      <section class="slide title">
+        <div class="slide-inner">
+          <p class="eyebrow">ارائه فنی · سیستم‌های لجستیک</p>
+          <h1>مسیریابی هوشمند انبار</h1>
+          <p class="brand-en">Smart Warehouse Routing</p>
+          <p class="lede">
+            برای یک سفارش چندکالایی، از بین انبارهای ایران بهترین مبدأ ارسال را
+            پیدا می‌کند، موجودی را کم می‌کند و نتیجه را در کنسول عملیاتی نشان می‌دهد.
+          </p>
+          <div class="chips">
+            <span class="chip"><b>بک‌اند</b> FastAPI</span>
+            <span class="chip"><b>داده</b> SQLAlchemy · SQLite</span>
+            <span class="chip"><b>رابط</b> React · Leaflet</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="slide-inner">
+          <p class="eyebrow">۰۱ · مسئله</p>
+          <h2>این پروژه چه کاری انجام می‌دهد؟</h2>
+          <div class="grid-2">
+            <div>
+              <p class="lede" style="margin-top: 0">
+                مشتری چند کالا با هم سفارش داده و مقصدش روی نقشه مشخص است. چند
+                انبار در شهرهای مختلف موجودی دارند. سؤال اصلی فقط «کدام انبار
+                نزدیک‌تر است؟» نیست.
+              </p>
+              <div class="panel accent" style="margin-top: 1.1rem">
+                <h3>سؤال واقعی سیستم</h3>
+                <p>
+                  کدام انبار می‌تواند <b style="color: var(--ink)">همه اقلام سفارش</b>
+                  را یک‌جا تأمین کند و با اولویت کاربر — سریع‌ترین یا ارزان‌ترین —
+                  بهترین انتخاب باشد؟
+                </p>
+              </div>
+            </div>
+            <div class="mini-map" aria-hidden="true">
+              <span class="dot" style="top: 28%; right: 32%"></span>
+              <span class="dot alt" style="top: 48%; right: 58%"></span>
+              <span class="dot" style="top: 62%; right: 24%"></span>
+              <span class="dot alt" style="top: 36%; right: 72%"></span>
+              <span class="dot dest" style="top: 52%; right: 44%"></span>
+              <div class="map-legend">
+                <span class="chip">انبارها</span>
+                <span class="chip">مقصد مشتری</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="slide-inner">
+          <p class="eyebrow">۰۲ · معماری</p>
+          <h2>سیستم از چه بخش‌هایی ساخته شده؟</h2>
+          <div class="pipeline">
+            <div class="pipe">رابط کاربری<small>سبد، نقشه، اولویت</small></div>
+            <span class="arrow">←</span>
+            <div class="pipe">لایه API<small>ورودی و خروجی HTTP</small></div>
+            <span class="arrow">←</span>
+            <div class="pipe">سرویس تخصیص<small>رتبه‌بندی انبارها</small></div>
+            <span class="arrow">←</span>
+            <div class="pipe">پایگاه داده<small>موجودی و سفارش‌ها</small></div>
+          </div>
+          <div class="grid-2">
+            <div class="panel">
+              <h3>مسیر تصمیم</h3>
+              <ul>
+                <li>فقط انبارهایی می‌مانند که کل سفارش را دارند</li>
+                <li>برای هر انبار فاصله، هزینه و زمان حساب می‌شود</li>
+                <li>بر اساس اولویت کاربر مرتب می‌شوند</li>
+                <li>بهترین گزینه ثبت می‌شود و موجودی کم می‌شود</li>
+              </ul>
+            </div>
+            <div class="panel sea">
+              <h3>چرا این جداسازی؟</h3>
+              <ul>
+                <li>منطق انتخاب انبار از قرارداد API جدا بماند</li>
+                <li>تغییر الگوریتم، فرانت را خراب نکند</li>
+                <li>برای دمو و توضیح در مصاحبه شفاف باشد</li>
+                <li>دامنه پروژه آموزشی بماند، نه بیش‌ازحد پیچیده</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="slide-inner">
+          <p class="eyebrow">۰۳ · ابزارها</p>
+          <h2>چرا این فناوری‌ها؟</h2>
+          <div class="grid-4">
+            <div class="panel">
+              <div class="stat">FastAPI</div>
+              <p>ساخت سریع API، مستندات خودکار در <code>/docs</code>، اعتبارسنجی ورودی با Pydantic.</p>
+            </div>
+            <div class="panel">
+              <div class="stat">SQLAlchemy</div>
+              <p>مدل‌های شفاف برای محصول، انبار، موجودی و سفارش بدون پیچیدگی اضافه.</p>
+            </div>
+            <div class="panel">
+              <div class="stat">SQLite</div>
+              <p>برای نمونه و ارائه کافی است؛ نصب سرور پایگاه‌داده لازم ندارد.</p>
+            </div>
+            <div class="panel">
+              <div class="stat">React</div>
+              <p>کنسول عملیاتی با نقشه ایران برای انتخاب مقصد و دیدن نتیجه تخصیص.</p>
+            </div>
+          </div>
+          <div class="panel accent" style="margin-top: 1rem">
+            <h3>چرا فقط یک اسکریپت ننوشتیم؟</h3>
+            <p>
+              اسکریپت می‌تواند الگوریتم را نشان بدهد، اما نه قرارداد مشخص API دارد،
+              نه بعد از تخصیص موجودی را پایدار نگه می‌دارد، و نه برای ارائه زنده مناسب
+              است. این پروژه بین اسکریپت ساده و معماری سنگین سازمانی ایستاده است.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="slide-inner">
+          <p class="eyebrow">۰۴ · مدل داده</p>
+          <h2>اطلاعات اصلی سیستم کجاست؟</h2>
+          <div class="grid-2">
+            <table>
+              <thead>
+                <tr>
+                  <th>موجودیت</th>
+                  <th>نقش</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>Product</code></td>
+                  <td>کاتالوگ کالا با کد یکتا (SKU)</td>
+                </tr>
+                <tr>
+                  <td><code>Warehouse</code></td>
+                  <td>انبار با مختصات و ضریب ترافیک</td>
+                </tr>
+                <tr>
+                  <td><code>Inventory</code></td>
+                  <td>موجودی هر کالا در هر انبار</td>
+                </tr>
+                <tr>
+                  <td><code>Order</code> / <code>OrderItem</code></td>
+                  <td>ثبت سفارش و اقلام آن</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="steps">
+              <div class="step">
+                <div class="num">۱</div>
+                <div>
+                  <strong>محصول</strong>
+                  <span>اگر کد کالا در سیستم نباشد، تخصیص انجام نمی‌شود.</span>
+                </div>
+              </div>
+              <div class="step">
+                <div class="num">۲</div>
+                <div>
+                  <strong>انبار</strong>
+                  <span>مختصات جغرافیایی و ترافیک، زمان تحویل را شکل می‌دهند.</span>
+                </div>
+              </div>
+              <div class="step">
+                <div class="num">۳</div>
+                <div>
+                  <strong>موجودی</strong>
+                  <span>شرط سخت: انبار باید برای همه اقلام سفارش کافی باشد.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="note">
+            نکته مصاحبه: مدل‌های پایگاه‌داده در <code>database.py</code> هستند؛
+            <code>models.py</code> فقط نتیجه رتبه‌بندی را نگه می‌دارد.
+          </p>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="slide-inner">
+          <p class="eyebrow">۰۵ · الگوریتم</p>
+          <h2>موتور تخصیص چطور کار می‌کند؟</h2>
+          <div class="steps">
+            <div class="step">
+              <div class="num">۱</div>
+              <div>
+                <strong>پیدا کردن کالاها</strong>
+                <span>کدهای سفارش از پایگاه داده خوانده می‌شوند. اگر چیزی نباشد، نتیجه خالی است.</span>
+              </div>
+            </div>
+            <div class="step">
+              <div class="num">۲</div>
+              <div>
+                <strong>فیلتر موجودی کامل</strong>
+                <span>فقط انبارهایی می‌مانند که همه اقلام را با تعداد کافی دارند.</span>
+              </div>
+            </div>
+            <div class="step">
+              <div class="num">۳</div>
+              <div>
+                <strong>محاسبه متریک‌ها</strong>
+                <span>فاصله با فرمول Haversine، سپس هزینه و زمان تقریبی تحویل.</span>
+              </div>
+            </div>
+            <div class="step">
+              <div class="num">۴</div>
+              <div>
+                <strong>مرتب‌سازی بر اساس اولویت</strong>
+                <span>
+                  سریع‌ترین → زمان · ارزان‌ترین → هزینه. امتیاز ترکیبی فقط برای نمایش است.
+                </span>
+              </div>
+            </div>
+          </div>
+          <div class="formula">
+            distance = Haversine(warehouse, destination)<br />
+            cost = distance × 5000 &nbsp;&nbsp;// ریال بر کیلومتر<br />
+            time = (distance / 60) × traffic_factor<br />
+            score = max(0, 100 − 0.1·d − 0.5·t − cost/1e5)
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="slide-inner">
+          <p class="eyebrow">۰۶ · جریان درخواست</p>
+          <h2>از ورود درخواست تا پاسخ</h2>
+          <div class="grid-2">
+            <div class="steps">
+              <div class="step">
+                <div class="num">۱</div>
+                <div>
+                  <strong>ارسال از رابط کاربری</strong>
+                  <span>درخواست به <code>POST /api/allocate</code> با اقلام، مختصات و اولویت.</span>
+                </div>
+              </div>
+              <div class="step">
+                <div class="num">۲</div>
+                <div>
+                  <strong>اعتبارسنجی ورودی</strong>
+                  <span>Pydantic داده را چک می‌کند و کدهای تکراری را یکی می‌کند.</span>
+                </div>
+              </div>
+              <div class="step">
+                <div class="num">۳</div>
+                <div>
+                  <strong>رتبه‌بندی انبارها</strong>
+                  <span>سرویس تخصیص کاندیدها را می‌سازد؛ اگر هیچ‌کدام نباشد، پاسخ ۴۰۴.</span>
+                </div>
+              </div>
+              <div class="step">
+                <div class="num">۴</div>
+                <div>
+                  <strong>ثبت سفارش و کاهش موجودی</strong>
+                  <span>بهترین انبار انتخاب می‌شود، سفارش ذخیره و موجودی کم می‌شود.</span>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <h3>شروع برنامه</h3>
+              <p>
+                هنگام بالا آمدن سرور، یک نمونه از سرویس تخصیص ساخته و به‌صورت سراسری
+                ثبت می‌شود. اگر نسخهٔ ساخته‌شده فرانت موجود باشد، همان سرور API
+                می‌تواند رابط کاربری را هم سرو کند.
+              </p>
+              <div class="chips" style="margin-top: 1rem">
+                <span class="chip"><b>GET</b> /api/products</span>
+                <span class="chip"><b>GET</b> /api/warehouses</span>
+                <span class="chip"><b>GET</b> /api/orders</span>
+                <span class="chip"><b>POST</b> /api/allocate</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="slide-inner">
+          <p class="eyebrow">۰۷ · لایه‌ها</p>
+          <h2>هر فایل چه مسئولیتی دارد؟</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>فایل</th>
+                <th>کارش چیست؟</th>
+                <th>چرا جدا شده؟</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>main.py</code></td>
+                <td>راه‌اندازی برنامه، CORS و سرو فرانت</td>
+                <td>نقطه ورود بدون منطق دامنه</td>
+              </tr>
+              <tr>
+                <td><code>routes.py</code></td>
+                <td>endpointها و ذخیره سفارش</td>
+                <td>قرارداد HTTP و اثر جانبی</td>
+              </tr>
+              <tr>
+                <td><code>services.py</code></td>
+                <td>رتبه‌بندی انبارها</td>
+                <td>منطق تصمیم قابل توضیح</td>
+              </tr>
+              <tr>
+                <td><code>schemas.py</code></td>
+                <td>ساختار ورودی درخواست</td>
+                <td>مرز اعتبارسنجی</td>
+              </tr>
+              <tr>
+                <td><code>database.py</code></td>
+                <td>مدل‌ها و اتصال پایگاه داده</td>
+                <td>نگهداری schema</td>
+              </tr>
+              <tr>
+                <td><code>utils.py</code></td>
+                <td>محاسبه فاصله جغرافیایی</td>
+                <td>تابع خالص بدون دسترسی به DB</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="slide-inner">
+          <p class="eyebrow">۰۸ · قرارداد API</p>
+          <h2>نمونه ورودی و خروجی تخصیص</h2>
+          <div class="grid-2">
+            <div>
+              <h3>نمونه درخواست</h3>
+              <div class="formula" style="margin-top: 0.45rem">
+{<br />
+&nbsp;&nbsp;"items": [<br />
+&nbsp;&nbsp;&nbsp;&nbsp;{ "sku": "PS5", "quantity": 1 },<br />
+&nbsp;&nbsp;&nbsp;&nbsp;{ "sku": "HP01", "quantity": 2 }<br />
+&nbsp;&nbsp;],<br />
+&nbsp;&nbsp;"latitude": 35.6892,<br />
+&nbsp;&nbsp;"longitude": 51.3890,<br />
+&nbsp;&nbsp;"priority": "fastest"<br />
+}
+              </div>
+            </div>
+            <div>
+              <h3>پاسخ موفق چه می‌گوید؟</h3>
+              <ul style="color: var(--ink-soft); line-height: 1.9; font-size: 1rem; margin: 0.45rem 0 0; padding-inline-start: 1.15rem; font-weight: 500">
+                <li><code>order_id</code> شناسه سفارش ثبت‌شده</li>
+                <li><code>best_option</code> انبار برنده و متریک‌ها</li>
+                <li><code>alternative_options</code> گزینه‌های بعدی</li>
+                <li><code>RouteOptimizationScore</code> امتیاز نمایشی مسیر</li>
+              </ul>
+              <div class="panel accent" style="margin-top: 0.95rem">
+                <h3>خطاهای مهم</h3>
+                <p>
+                  <b style="color: var(--ink)">۴۰۴</b> هیچ انباری کل سفارش را ندارد ·
+                  <b style="color: var(--ink)">۴۰۹</b> موجودی موقع ثبت کافی نیست ·
+                  <b style="color: var(--ink)">۴۲۲</b> داده ورودی نامعتبر است
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="slide-inner">
+          <p class="eyebrow">۰۹ · بدهی فنی</p>
+          <h2>ضعف‌هایی که خودم در مصاحبه می‌گویم</h2>
+          <div class="grid-2 debt">
+            <div class="panel">
+              <ul>
+                <li><strong>بدون احراز هویت:</strong> هر کسی می‌تواند تخصیص بزند و موجودی را عوض کند.</li>
+                <li><strong>نشست طولانی در سرویس:</strong> در بار همزمان ممکن است داده کهنه بماند.</li>
+                <li><strong>شکاف بین بررسی و کاهش موجودی:</strong> چک در یک نشست، کم کردن در نشست دیگر.</li>
+                <li><strong>نبود محدودیت یکتا</strong> روی جفت محصول و انبار در موجودی.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <ul>
+                <li><strong>انبار انتخاب‌شده روی سفارش ذخیره نمی‌شود</strong> و تاریخچه ناقص می‌ماند.</li>
+                <li><strong>وضعیت سفارش عملاً استفاده نمی‌شود</strong> و همیشه Pending ساخته می‌شود.</li>
+                <li><strong>مهاجرت و تست خودکار نداریم</strong>؛ فقط ساخت جدول و بررسی دستی.</li>
+                <li><strong>امتیاز محاسبه می‌شود ولی معیار مرتب‌سازی نیست</strong> و باید شفاف گفته شود.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="panel sea" style="margin-top: 1rem">
+            <h3>قدم‌های منطقی بعدی</h3>
+            <p>
+              انتقال به Postgres با مهاجرت، قفل امن روی کاهش موجودی، ذخیره شناسه انبار
+              روی سفارش، یکدست کردن شکل پاسخ‌ها، نوشتن تست برای تخصیص، و افزودن
+              احراز هویت ساده برای endpointهای تغییردهنده.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="slide-inner">
+          <p class="eyebrow">۱۰ · مصاحبه</p>
+          <h2>سؤال‌های پرتکرار و جواب کوتاه</h2>
+          <div class="qa">
+            <article>
+              <div class="q">این سیستم دقیقاً چه مسئله‌ای را حل می‌کند؟</div>
+              <div class="a">
+                تخصیص سفارش چندکالایی به یک انبار: فقط انبارهایی که کل سفارش را دارند
+                بررسی می‌شوند، بعد بر اساس سرعت یا هزینه بهترین‌شان انتخاب می‌شود و
+                موجودی به‌روز می‌گردد.
+              </div>
+            </article>
+            <article>
+              <div class="q">چرا منطق تخصیص را از لایه API جدا کردی؟</div>
+              <div class="a">
+                لایه API مسئول قرارداد HTTP و ذخیره است؛ سرویس مسئول تصمیم‌گیری است.
+                این کار توضیح الگوریتم، تست آن و تغییرش را بدون دست زدن به کل API
+                ساده‌تر می‌کند.
+              </div>
+            </article>
+            <article>
+              <div class="q">تفاوتش با مسیریابی ناوگان (VRP) چیست؟</div>
+              <div class="a">
+                اینجا یک انبار کل سفارش را می‌فرستد. مسئله ما انتخاب مبدأ ارسال است،
+                نه طراحی مسیر چندتوقفی برای چند خودرو.
+              </div>
+            </article>
+            <article>
+              <div class="q">بزرگ‌ترین ریسک برای محیط واقعی چیست؟</div>
+              <div class="a">
+                رقابت همزمان روی موجودی و نبود احراز هویت. اول باید کم کردن موجودی
+                اتمیک شود و دسترسی به عملیات تغییر محدود گردد.
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide end">
+        <div class="slide-inner">
+          <p class="eyebrow">۱۱ · جمع‌بندی</p>
+          <h2>جمع‌بندی در یک جمله</h2>
+          <p class="lede">
+            این سیستم انبارهایی را که کل سفارش را دارند جدا می‌کند، فاصله و زمان و
+            هزینه را می‌سنجد، بر اساس اولویت کاربر رتبه می‌دهد، و در پایان سفارش را
+            ثبت و موجودی را کم می‌کند.
+          </p>
+          <div class="chips">
+            <span class="chip"><b>فیلتر</b> موجودی کامل</span>
+            <span class="chip"><b>رتبه</b> سریع‌ترین / ارزان‌ترین</span>
+            <span class="chip"><b>اثر</b> سفارش + موجودی</span>
+          </div>
+          <p class="lede" style="margin-top: 1.5rem; color: var(--ink-soft); font-size: 1rem">
+            سؤال دارید؟ دموی زنده از <code>/docs</code> و کنسول React
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="chrome">
+      <div class="brand">مسیریابی هوشمند انبار</div>
+      <div class="progress-wrap" aria-hidden="true">
+        <div class="progress" id="progress"></div>
+      </div>
+      <div class="chrome-nav">
+        <button type="button" id="prevBar">قبلی</button>
+        <span class="counter" id="counter">01 / 12</span>
+        <button type="button" id="nextBar">بعدی</button>
+      </div>
+    </footer>
+
+    <script src="./deck.js"></script>
+  </body>
+</html>
