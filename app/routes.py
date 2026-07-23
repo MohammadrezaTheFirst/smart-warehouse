@@ -66,11 +66,12 @@ def allocate(request: OrderRequest):
         content={
             "best_option": {
 
-                "id": best.warehouse.id,
+                "WarehouseID": best.warehouse.id,
                 "name": best.warehouse.name,
                 "distance": round(best.distance, 2),
-                "cost": round(best.cost, 2),
-                "time": round(best.time, 2),
+                "TotalCost": round(best.cost, 2),
+                "EstimatedDeliveryTime  ": round(best.time, 2),
+                "RouteOptimizationScore": round(best.score, 2),
 
             },
 
