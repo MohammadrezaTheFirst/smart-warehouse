@@ -3,6 +3,7 @@ from fastapi.responses import JSONResponse
 from app.dependensies import get_allocation_service
 from app.schemas import OrderRequest
 from app.models import AllocationResult
+from app.database import SessionLocal, Order, Product
 
 router = APIRouter()
 
@@ -28,6 +29,31 @@ def allocate(request: OrderRequest):
 
     best = warehouses[0]
     alternatives = warehouses[1:]
+
+    try:
+        with SessionLocal() as session:
+            product = session.query(Product).filter(
+                Product.sku==request.sku
+            ).one()
+
+            session.add(
+                Order(
+                    product_id=product.id,
+                    quantity=request.quantity,
+                    destination_latitude=request.latitude,
+                    destination_longitude=request.longitude,
+                )
+            )
+            session.commit()
+    
+    except ValueError as e:
+        return JSONResponse(
+            content={
+                "error": "Unprocessable Content",
+                "message": str(e),
+            },
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT
+        )
 
     return JSONResponse(
         content={
