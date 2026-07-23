@@ -26,18 +26,21 @@ tehran = Warehouse(
     name="Tehran",
     latitude=35.6892,
     longitude=51.3890,
+    traffic_factor=1.8,
 )
 
 karaj = Warehouse(
     name="Karaj",
     latitude=35.8400,
     longitude=50.9391,
+    traffic_factor=1.1,
 )
 
 qom = Warehouse(
     name="Qom",
     latitude=34.6416,
     longitude=50.8746,
+    traffic_factor=1.3,
 )
 
 db.add_all([tehran, karaj, qom])

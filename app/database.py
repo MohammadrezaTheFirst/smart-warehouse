@@ -48,6 +48,7 @@ class Warehouse(Base):
 
     latitude: Mapped[float] = mapped_column(Float)
     longitude: Mapped[float] = mapped_column(Float)
+    traffic_factor: Mapped[float] = mapped_column(Float, default=1.0)
 
     inventory: Mapped[list["Inventory"]] = relationship(back_populates="warehouse")
 

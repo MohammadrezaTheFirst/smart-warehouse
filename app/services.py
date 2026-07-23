@@ -3,15 +3,6 @@ from app.utils import calculate_distance
 from app.models import AllocationResult
 from app.schemas import Priority
 
-# 1.0 = no traffic
-# 1.5 = medium traffic
-# 2.0 = heavy traffic
-TRAFFIC_COEFFICIENT = {
-    1: 1.8,   # Tehran
-    2: 1.1,   # Karaj
-    3: 1.3,   # Qom
-}
-
 AVERAGE_SPEED = 60      # km/h
 COST_PER_KM = 5000      # Rial/km (or your chosen unit)
 
@@ -48,7 +39,7 @@ class AllocationService:
             )
 
             cost = distance * COST_PER_KM
-            traffic = TRAFFIC_COEFFICIENT[warehouse.id]
+            traffic = warehouse.traffic_factor
             time = (distance / 60) * traffic
 
             score = 100
