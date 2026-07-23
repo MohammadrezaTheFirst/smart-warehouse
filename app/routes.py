@@ -3,7 +3,7 @@ from fastapi.responses import JSONResponse
 from app.dependensies import get_allocation_service
 from app.schemas import OrderRequest
 from app.models import AllocationResult
-from app.database import SessionLocal, Order, Product
+from app.database import SessionLocal, Order, Product, Inventory
 
 router = APIRouter()
 
@@ -44,6 +44,13 @@ def allocate(request: OrderRequest):
                     destination_longitude=request.longitude,
                 )
             )
+
+            inventory = session.query(Inventory).filter(
+                Inventory.product_id == product.id,
+                Inventory.warehouse_id == best.warehouse.id,
+            ).one()
+
+            inventory.quantity -= request.quantity
             session.commit()
     
     except ValueError as e:
