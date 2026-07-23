@@ -92,4 +92,16 @@ class Order(Base):
             raise ValueError("Quantity can not be lower that one.")
         return address
 
+    @validates("destination_latitude")
+    def validate_address(self, key, address):
+        if address < -90 or address > 90:
+            raise ValueError("Latitude range is invalid (valid range: -90 to 90).")
+        return address
+
+    @validates("destination_longitude")
+    def validate_address(self, key, address):
+        if address < -180 or address > 180:
+            raise ValueError("Longitude range is invalid (valid range: -180 to 180).")
+        return address
+
 Base.metadata.create_all(engine)
