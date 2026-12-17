@@ -1,3 +1,5 @@
+"""Insert demo data without deleting existing data; pass --reset to recreate it."""
+import argparse
 import random
 
 from app.database import (
@@ -9,9 +11,14 @@ from app.database import (
     engine,
 )
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--reset", action="store_true", help="delete all tables before seeding")
+args = parser.parse_args()
+
 random.seed(42)
 
-Base.metadata.drop_all(engine)
+if args.reset:
+    Base.metadata.drop_all(engine)
 Base.metadata.create_all(engine)
 
 db = SessionLocal()
@@ -42,8 +49,12 @@ products = [
 product_objects = []
 
 for sku, name in products:
-    product = Product(sku=sku, name=name)
-    db.add(product)
+    product = db.query(Product).filter_by(sku=sku).one_or_none()
+    if product is None:
+        product = Product(sku=sku, name=name)
+        db.add(product)
+    else:
+        product.name = name
     product_objects.append(product)
 
 db.commit()
@@ -88,13 +99,18 @@ warehouse_data = [
 warehouse_objects = []
 
 for name, lat, lon in warehouse_data:
-    warehouse = Warehouse(
-        name=name,
-        latitude=lat,
-        longitude=lon,
-        traffic_factor=round(random.uniform(0.8, 2.0), 2),
-    )
-    db.add(warehouse)
+    warehouse = db.query(Warehouse).filter_by(name=name).one_or_none()
+    if warehouse is None:
+        warehouse = Warehouse(
+            name=name,
+            latitude=lat,
+            longitude=lon,
+            traffic_factor=round(random.uniform(0.8, 2.0), 2),
+        )
+        db.add(warehouse)
+    else:
+        warehouse.latitude = lat
+        warehouse.longitude = lon
     warehouse_objects.append(warehouse)
 
 db.commit()
@@ -119,13 +135,11 @@ for warehouse in warehouse_objects:
 
     for product in selected_products:
         quantity = random.randint(10, 60) if product.sku in hub_skus else random.randint(5, 50)
-        db.add(
-            Inventory(
-                warehouse_id=warehouse.id,
-                product_id=product.id,
-                quantity=quantity,
-            )
-        )
+        inventory = db.query(Inventory).filter_by(
+            warehouse_id=warehouse.id, product_id=product.id
+        ).one_or_none()
+        if inventory is None:
+            db.add(Inventory(warehouse_id=warehouse.id, product_id=product.id, quantity=quantity))
 
 db.commit()
 db.close()

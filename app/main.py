@@ -1,4 +1,3 @@
-from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -6,24 +5,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.dependensies import set_allocation_service
 from app.routes import router
-from app.services import AllocationService
 
 FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    allocation_service = AllocationService()
-    set_allocation_service(service=allocation_service)
-    yield
-
-
-app = FastAPI(
-    title="Smart Warehouse Routing",
-    lifespan=lifespan,
-)
+app = FastAPI(title="Smart Warehouse Routing")
 
 app.add_middleware(
     CORSMiddleware,

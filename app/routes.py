@@ -1,9 +1,11 @@
 from fastapi import APIRouter, status
 from fastapi.responses import JSONResponse
+from sqlalchemy import update
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import joinedload
 
 from app.database import Inventory, Order, OrderItem, Product, SessionLocal, Warehouse
-from app.dependensies import get_allocation_service
+from app.dependencies import get_allocation_service
 from app.schemas import OrderRequest
 
 router = APIRouter()
@@ -170,7 +172,25 @@ def allocate(request: OrderRequest):
                         status_code=status.HTTP_409_CONFLICT,
                     )
 
-                inventory.quantity -= item.quantity
+                # Conditional SQL update prevents two requests from reserving the same units.
+                updated = session.execute(
+                    update(Inventory)
+                    .where(
+                        Inventory.product_id == product.id,
+                        Inventory.warehouse_id == best.warehouse.id,
+                        Inventory.quantity >= item.quantity,
+                    )
+                    .values(quantity=Inventory.quantity - item.quantity)
+                )
+                if updated.rowcount != 1:
+                    session.rollback()
+                    return JSONResponse(
+                        content={
+                            "error": "Conflict",
+                            "message": f"Stock for {item.sku} changed while placing the order. Please try again.",
+                        },
+                        status_code=status.HTTP_409_CONFLICT,
+                    )
 
             session.commit()
             order_id = order.id
@@ -182,6 +202,14 @@ def allocate(request: OrderRequest):
                 "message": str(e),
             },
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+        )
+    except OperationalError:
+        return JSONResponse(
+            content={
+                "error": "Service Unavailable",
+                "message": "The database is busy. Please retry the order.",
+            },
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
         )
 
     return JSONResponse(

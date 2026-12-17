@@ -1,4 +1,6 @@
 from enum import Enum
+import os
+from pathlib import Path
 
 from sqlalchemy import (
     create_engine,
@@ -7,6 +9,7 @@ from sqlalchemy import (
     ForeignKey,
     Integer,
     String,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import (
     DeclarativeBase,
@@ -17,8 +20,13 @@ from sqlalchemy.orm import (
     validates,
 )
 
-engine = create_engine("sqlite:///sqlite.db", echo=False)
-SessionLocal = sessionmaker(bind=engine)
+DEFAULT_DATABASE_PATH = Path(__file__).resolve().parent.parent / "sqlite.db"
+DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{DEFAULT_DATABASE_PATH}")
+engine_options = {"echo": False}
+if DATABASE_URL.startswith("sqlite"):
+    engine_options["connect_args"] = {"check_same_thread": False, "timeout": 30}
+engine = create_engine(DATABASE_URL, **engine_options)
+SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 
 
 class Base(DeclarativeBase):
@@ -34,8 +42,8 @@ class Product(Base):
     __tablename__ = "products"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    sku: Mapped[str] = mapped_column(String(50), unique=True)
-    name: Mapped[str] = mapped_column(String(100))
+    sku: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
+    name: Mapped[str] = mapped_column(String(100), nullable=False)
 
     inventory: Mapped[list["Inventory"]] = relationship(back_populates="product")
     order_items: Mapped[list["OrderItem"]] = relationship(back_populates="product")
@@ -45,7 +53,7 @@ class Warehouse(Base):
     __tablename__ = "warehouses"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(100))
+    name: Mapped[str] = mapped_column(String(100), nullable=False)
 
     latitude: Mapped[float] = mapped_column(Float)
     longitude: Mapped[float] = mapped_column(Float)
@@ -56,13 +64,14 @@ class Warehouse(Base):
 
 class Inventory(Base):
     __tablename__ = "inventory"
+    __table_args__ = (UniqueConstraint("product_id", "warehouse_id", name="uq_inventory_product_warehouse"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
 
     product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
     warehouse_id: Mapped[int] = mapped_column(ForeignKey("warehouses.id"))
 
-    quantity: Mapped[int] = mapped_column(Integer, default=0)
+    quantity: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
     product: Mapped["Product"] = relationship(back_populates="inventory")
     warehouse: Mapped["Warehouse"] = relationship(back_populates="inventory")

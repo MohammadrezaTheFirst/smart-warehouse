@@ -81,9 +81,9 @@ export function IranMap({
     [routes],
   )
 
-  const tileUrl = dark
-    ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-    : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
+  // Use the standard OSM tile endpoint: the previous CARTO basemap endpoint
+  // can return an API-key-required tile response in some environments.
+  const tileUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
 
   return (
     <div className={`overflow-hidden ${className}`}>

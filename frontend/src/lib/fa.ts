@@ -110,6 +110,13 @@ export function formatKm(value: number): string {
 }
 
 export function translateApiError(message: string): string {
+  if (
+    message === 'Failed to fetch' ||
+    message.includes('NetworkError') ||
+    message.includes('ECONNREFUSED')
+  ) {
+    return 'ارتباط با API برقرار نشد. سرور پایتون را در ترمینال پروژه با دستور «uvicorn app.main:app --reload» اجرا کنید.'
+  }
   if (message.includes('No warehouse can fulfill')) {
     return 'هیچ انباری نمی‌تواند این سفارش را تأمین کند.'
   }
@@ -120,7 +127,7 @@ export function translateApiError(message: string): string {
     return 'موجودی کافی در انبار انتخاب‌شده وجود ندارد.'
   }
   if (message.includes('Request failed')) {
-    return 'درخواست ناموفق بود. اتصال به سرور را بررسی کنید.'
+    return 'درخواست ناموفق بود. مطمئن شوید API پایتون روی پورت ۸۰۰۰ در حال اجراست.'
   }
   return message
 }
